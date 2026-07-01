@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SketchRush</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <div id="profileOverlay" class="settings-overlay hidden" aria-hidden="true">
+        <div class="settings-modal" role="dialog" aria-modal="true" aria-label="Profile and friends">
+          <div class="chat-header">
+            <h3>Profile & friends</h3>
+            <button id="closeProfileBtn" class="secondary" title="Close profile">✕</button>
+          </div>
+          <p id="profileStatusText" class="profile-hint">Play as a guest or create a profile to add friends.</p>
+          <div class="settings-grid">
+            <label class="field-group">
+              <span>Display name</span>
+              <input id="profileNameInput" type="text" placeholder="Your display name" />
+            </label>
+            <label class="field-group">
+              <span>Profile handle</span>
+              <input id="profileHandleInput" type="text" placeholder="Optional handle" />
+            </label>
+          </div>
+          <div class="action-row">
+            <button id="createProfileBtn">Create profile</button>
+            <button id="useGuestBtn" class="secondary">Play as guest</button>
+          </div>
+          <div class="settings-grid">
+            <label class="field-group">
+              <span>Google client ID</span>
+              <input id="googleClientIdInput" type="text" placeholder="your-client-id.apps.googleusercontent.com" />
+            </label>
+            <div class="field-group">
+              <span>Google sign-in</span>
+              <div class="action-row">
+                <button id="saveGoogleClientIdBtn" class="secondary">Save ID</button>
+                <button id="googleSignInBtn">Sign in with Google</button>
+              </div>
+            </div>
+          </div>
+          <p class="profile-hint">Google sign-in uses a Google OAuth client ID from Google Cloud Console. It is not your Gmail password and it allows the app to sign you in securely.</p>
+          <div class="field-group">
+            <span>Add friend by code</span>
+            <div class="word-editor-row">
+              <input id="friendCodeInput" type="text" placeholder="Enter friend code" />
+              <button id="addFriendBtn" class="secondary">Add</button>
+            </div>
+            <div class="profile-code-box">Your code: <strong id="myFriendCode">--</strong></div>
+            <div id="friendsList" class="word-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="settingsOverlay" class="settings-overlay hidden" aria-hidden="true">
+        <div class="settings-modal" role="dialog" aria-modal="true" aria-label="Host settings">
+          <div class="chat-header">
+            <h3>Host settings</h3>
+            <button id="closeSettingsBtn" class="secondary" title="Close settings">✕</button>
+          </div>
+          <div class="settings-grid">
+            <label class="field-group">
+              <span>Round time (seconds)</span>
+              <input id="roundTimeInput" type="number" min="10" max="180" value="60" />
+            </label>
+            <label class="field-group">
+              <span>Reset scores after (rounds)</span>
+              <input id="resetRoundsInput" type="number" min="1" max="20" value="5" />
+            </label>
+          </div>
+          <div class="field-group">
+            <span>Word list</span>
+            <div class="word-editor-row">
+              <input id="wordInput" type="text" placeholder="Add a guess word" />
+              <button id="addWordBtn" class="secondary">Add</button>
+            </div>
+            <div id="wordList" class="word-list"></div>
+          </div>
+          <div class="action-row">
+            <button id="saveSettingsBtn" class="secondary">Save settings</button>
+            <button id="resetWordsBtn" class="secondary">Reset default words</button>
+          </div>
+        </div>
+      </div>
+      <section id="lobbyPanel" class="panel-card lobby-card">
+        <div class="title-row">
+          <h1>SketchRush</h1>
+          <p>Create a lobby or join one with a room code.</p>
+        </div>
+
+        <label class="field-group">
+          <span>Your name</span>
+          <input id="playerNameInput" type="text" placeholder="Player 1" />
+        </label>
+
+        <div class="mode-switch">
+          <button id="showCreateBtn" class="secondary active">Create Lobby</button>
+          <button id="showJoinBtn" class="secondary">Join Lobby</button>
+        </div>
+
+        <div id="createPanel" class="panel-section">
+          <label class="field-group">
+            <span>Lobby name</span>
+            <input id="lobbyNameInput" type="text" placeholder="My Party Room" />
+          </label>
+
+          <div class="visibility-row">
+            <label class="radio-option">
+              <input type="radio" name="visibility" value="public" checked />
+              <span>Public</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="visibility" value="private" />
+              <span>Private</span>
+            </label>
+          </div>
+
+          <button id="createLobbyBtn">Create Lobby</button>
+        </div>
+
+        <div id="joinPanel" class="panel-section hidden">
+          <label class="field-group">
+            <span>Room code</span>
+            <input id="joinCodeInput" type="text" placeholder="AB12" />
+          </label>
+          <button id="joinLobbyBtn">Join Lobby</button>
+
+          <div class="public-rooms-card">
+            <h3>Public rooms</h3>
+            <div id="publicRoomsList" class="public-rooms-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="gamePanel" class="panel-card game-card hidden">
+        <div class="hud-card">
+          <div class="title-row">
+            <div>
+              <h2>Live room</h2>
+              <p id="roomLabel">Room code: --</p>
+            </div>
+            <div class="title-actions">
+              <button id="profileToggleBtn" class="secondary settings-toggle" title="Profile & friends">👤</button>
+              <button id="hostSettingsToggleBtn" class="secondary settings-toggle hidden" title="Host settings">⚙</button>
+            </div>
+          </div>
+
+          <div class="stats-grid compact-stats">
+            <div class="stat-box">
+              <span class="label">Role</span>
+              <strong id="roleText">Waiting...</strong>
+            </div>
+            <div class="stat-box">
+              <span class="label">Time</span>
+              <strong id="timerValue">60s</strong>
+            </div>
+            <div class="stat-box">
+              <span class="label">Score</span>
+              <strong id="scoreValue">0</strong>
+            </div>
+          </div>
+
+          <div id="scoreboardCard" class="scoreboard-card"></div>
+          <p id="playersText" class="players-text">Players will appear here.</p>
+          <p id="statusText" class="status">Create a room and start drawing.</p>
+        </div>
+
+        <div class="canvas-card">
+          <div class="canvas-actions">
+            <button id="newRoundBtn">New Round</button>
+            <button id="backLobbyBtn" class="secondary">Back to Lobby</button>
+          </div>
+          <div class="canvas-stage">
+            <div id="boardWordDisplay" class="board-word-display hidden" aria-live="polite"></div>
+            <canvas id="drawCanvas" width="920" height="540"></canvas>
+            <div id="drawingControls" class="drawing-toolbar">
+              <div class="tool-grid">
+                <button class="tool-btn active" data-tool="pencil">✎ Pencil</button>
+                <button class="tool-btn" data-tool="line">╱ Line</button>
+                <button class="tool-btn" data-tool="rectangle">▭ Rect</button>
+                <button class="tool-btn" data-tool="circle">◯ Circle</button>
+                <button class="tool-btn" data-tool="eraser">⌫ Eraser</button>
+                <button class="tool-btn" data-tool="bucket">🪣 Bucket</button>
+              </div>
+              <div class="toolbar-controls">
+                <label class="control-group">
+                  <span>Color</span>
+                  <input id="colorPicker" type="color" value="#111827" />
+                </label>
+                <label class="control-group">
+                  <span>Size</span>
+                  <input id="brushSize" type="range" min="1" max="24" value="4" />
+                </label>
+              </div>
+              <div class="action-row toolbar-actions">
+                <button id="undoBtn" class="secondary">Undo</button>
+                <button id="redoBtn" class="secondary">Redo</button>
+                <button id="clearBtn" class="secondary">Clear</button>
+              </div>
+            </div>
+          </div>
+          <div class="chat-card desktop-chat-card">
+            <div class="chat-header">
+              <h3>Chat & guesses</h3>
+              <span>Type a guess or message</span>
+            </div>
+            <div id="chatMessages" class="chat-messages"></div>
+            <div class="chat-input-row">
+              <input id="chatInput" type="text" placeholder="Type a guess or message..." />
+              <button id="chatSendBtn">Send</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="app.js"></script>
+  </body>
+</html>
