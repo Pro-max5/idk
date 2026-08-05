@@ -14,8 +14,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Unzip project archive
+        run: |
+          unzip -o sketchrush.zip
+          if [ ! -f "./gradlew" ]; then
+            SUBDIR=$(find . -mindepth 2 -maxdepth 2 -name "gradlew" -exec dirname {} \;)
+            if [ -n "$SUBDIR" ]; then
+              echo "Moving extracted project files from $SUBDIR to repository root..."
+              mv $SUBDIR/* . 2>/dev/null || true
+              mv $SUBDIR/.* . 2>/dev/null || true
+            fi
+          fi
+
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
